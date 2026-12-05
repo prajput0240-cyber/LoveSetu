@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#130d1d">
+<title>LoveSetu ❤️ Find Your Connection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#130d1d;color:white;font-family:Arial,sans-serif}
+header{padding:22px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;color:#ff668b}
+.logo span{color:white}
+.tag{color:#c7b8c9;font-size:12px}
+main{max-width:480px;margin:auto;padding:12px 18px 100px}
+h1{font-size:34px;margin:20px 0 8px}
+.sub{color:#c7b8c9;line-height:1.5}
+.card{margin-top:24px;background:#25192e;border-radius:25px;overflow:hidden;box-shadow:0 12px 35px #0006}
+.photo{height:330px;background:linear-gradient(145deg,#ff9aaf,#9c527c);display:flex;align-items:center;justify-content:center;font-size:105px;position:relative}
+.photo small{position:absolute;bottom:15px;left:18px;background:#0008;padding:8px 13px;border-radius:20px;font-size:13px}
+.info{padding:18px}
+.info h2{margin:0 0 8px;font-size:25px}
+.info p{color:#d5c9d8;line-height:1.5}
+.actions{display:flex;justify-content:center;gap:22px;padding:18px}
+.action{width:62px;height:62px;border:0;border-radius:50%;font-size:27px;background:#39263f;color:white}
+.like{background:#ff557e}
+nav{position:fixed;bottom:0;left:0;right:0;background:#211729;border-top:1px solid #49334f;display:flex;justify-content:space-around;padding:13px 5px}
+nav button{border:0;background:none;color:#d8c9df;font-size:13px}
+nav button b{display:block;font-size:23px;margin-bottom:5px}
+nav button.active{color:#ff668b}
+.panel{display:none}
+.panel.active{display:block}
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;border-radius:12px;background:#25192e;color:white;font-size:16px}
+.primary{width:100%;padding:15px;border:0;border-radius:14px;background:#ff557e;color:white;font-size:17px;font-weight:bold;margin-top:12px}
+.notice{font-size:12px;color:#bbaabd;line-height:1.5;margin-top:20px}
+.match{background:#25192e;padding:18px;border-radius:18px;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Love<span>Setu</span> ❤️</div>
+ <div class="tag">Real connections</div>
+</header>
+<main>
+ <section id="home" class="panel active">
+  <h1>Find your special someone ❤️</h1>
+  <p class="sub">Meaningful connections begin with one hello.</p>
+  <div class="card">
+   <div class="photo" id="photo">🌸<small id="location">India • New here</small></div>
+   <div class="info">
+    <h2 id="person">Ananya, 25</h2>
+    <p id="bio">Loves travelling, music and meaningful conversations. Looking for a genuine connection.</p>
+   </div>
+  </div>
+  <div class="actions">
+   <button class="action" onclick="nextPerson()">✕</button>
+   <button class="action like" onclick="likePerson()">♥</button>
+   <button class="action" onclick="nextPerson()">➜</button>
+  </div>
+  <p class="notice" id="feedback">Demo profiles only. No real users are connected yet.</p>
+ </section>
+
+ <section id="explore" class="panel">
+  <h1>Explore 🔎</h1>
+  <p class="sub">Discover people and connections.</p>
+  <div class="match">
+   <h3>Find your match</h3>
+   <input id="city" placeholder="Your city">
+   <select id="preference">
+    <option>Looking for a relationship</option>
+    <option>Looking for friendship</option>
+    <option>Open to both</option>
+   </select>
+   <button class="primary" onclick="alert('Search demo. Real matching will be added after backend setup.')">Search</button>
+  </div>
+ </section>
+
+ <section id="likes" class="panel">
+  <h1>Your Likes ❤️</h1>
+  <div class="match"><h3 id="likesCount">0 Likes sent</h3><p class="sub">Your liked demo profiles will be counted here.</p></div>
+ </section>
+
+ <section id="profile" class="panel">
+  <h1>Create your profile</h1>
+  <p class="sub">Introduce yourself to the LoveSetu community.</p>
+  <input id="yourName" placeholder="Your name">
+  <input id="yourAge" type="number" placeholder="Your age (18+)">
+  <input id="yourCity" placeholder="Your city">
+  <select id="yourGender">
+   <option value="">Select gender</option>
+   <option>Woman</option><option>Man</option><option>Non-binary</option>
+  </select>
+  <input id="yourBio" placeholder="A little about yourself">
+  <button class="primary" onclick="saveProfile()">Save demo profile</button>
+  <p class="notice">Please use accurate information. LoveSetu is intended for adults aged 18 and above.</p>
+ </section>
+</main>
+<nav>
+ <button class="active" onclick="show('home',this)"><b>⌂</b>Home</button>
+ <button onclick="show('likes',this)"><b>♥</b>Likes</button>
+ <button onclick="show('explore',this)"><b>⌕</b>Explore</button>
+ <button onclick="show('profile',this)"><b>☺</b>Profile</button>
+</nav>
+<script>
+const people=[
+ {name:"Ananya, 25",bio:"Loves travelling, music and meaningful conversations. Looking for a genuine connection.",photo:"🌸",location:"India • New here"},
+ {name:"Riya, 27",bio:"Enjoys books, coffee and discovering new places.",photo:"🌷",location:"India • New here"},
+ {name:"Aarav, 26",bio:"Music lover, foodie and weekend explorer.",photo:"🌻",location:"India • New here"}
+];
+let index=0,likes=0;
+function show(id,btn){
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+}
+function nextPerson(){
+ index=(index+1)%people.length;
+ const p=people[index];
+ document.getElementById('person').textContent=p.name;
+ document.getElementById('bio').textContent=p.bio;
+ document.getElementById('photo').firstChild.textContent=p.photo;
+ document.getElementById('location').textContent=p.location;
+ document.getElementById('feedback').textContent="Showing sample profile "+(index+1)+" of "+people.length;
+}
+function likePerson(){
+ likes++;
+ document.getElementById('likesCount').textContent=likes+" Likes sent";
+ document.getElementById('feedback').textContent="Like saved in this demo ❤️";
+ nextPerson();
+}
+function saveProfile(){
+ const name=document.getElementById('yourName').value.trim();
+ const age=Number(document.getElementById('yourAge').value);
+ const city=document.getElementById('yourCity').value.trim();
+ if(!name||age<18||!city){alert("Enter your name, age 18 or above, and city.");return;}
+ alert("Demo profile created for "+name+". Real account registration will be added later.");
+}
+</script>
+</body>
+</html>
