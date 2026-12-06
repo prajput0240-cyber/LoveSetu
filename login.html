@@ -52,7 +52,8 @@ getAuth,createUserWithEmailAndPassword,
 signInWithEmailAndPassword,signInWithPhoneNumber,
 RecaptchaVerifier,
 GoogleAuthProvider,
-signInWithPopup
+signInWithRedirect,
+getRedirectResult
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // येथे index.html मधील तुमचा पूर्ण firebaseConfig कॉपी करा
@@ -68,9 +69,26 @@ const firebaseConfig = {
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+getRedirectResult(auth)
+.then((result) => {
+  if (result && result.user) {
+    status("Google Login Successful!");
+    window.location.href = "index.html";
+  }
+})
+.catch((error) => {
+  status(error.message);
+});
 let confirmationResult=null;
 let verifier=null;
-
+window.googleLogin = async () => {
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithRedirect(auth, provider);
+  } catch (e) {
+    status(e.message);
+  }
+};
 window.showEmail=()=>{
 document.getElementById("emailBox").style.display="block";
 document.getElementById("phoneBox").style.display="none";
