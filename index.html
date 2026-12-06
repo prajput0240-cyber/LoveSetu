@@ -180,6 +180,23 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const analytics = getAnalytics(app);
+const provider = new GoogleAuthProvider();
+
+async function googleLogin() {
+  try {
+    await signInWithRedirect(auth, provider);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+getRedirectResult(auth).then((result) => {
+  if (result && result.user) {
+    alert("Welcome " + result.user.displayName);
+  }
+}).catch((error) => {
+  alert(error.message);
+});
 </script>
 </body>
 </html>
