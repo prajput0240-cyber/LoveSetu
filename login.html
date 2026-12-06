@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveSetu Login</title>
+<style>
+body{margin:0;background:#130d1d;color:white;font-family:Arial;padding:25px}
+.box{max-width:430px;margin:45px auto;background:#25192e;padding:25px;border-radius:20px}
+h1{color:#ff668b;text-align:center}
+input{width:100%;box-sizing:border-box;padding:16px;margin:10px 0;border-radius:10px;border:1px solid #806080;background:#302239;color:white;font-size:16px}
+button{width:100%;padding:15px;margin:10px 0;border:0;border-radius:10px;background:#ff557e;color:white;font-size:17px;font-weight:bold}
+.tab{background:#49334f}
+p{text-align:center;color:#d5c9d8}
+#status{color:#ff9ab5}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>LoveSetu ❤️</h1>
+<p>Find Your Special Connection</p>
+
+<button class="tab" onclick="showEmail()">Email Login</button>
+<button class="tab" onclick="showPhone()">Mobile OTP Login</button>
+
+<div id="emailBox">
+<h2>Email Login</h2>
+<input id="email" type="email" placeholder="Your Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+<button onclick="login()">Login</button>
+</div>
+
+<div id="phoneBox" style="display:none">
+<h2>Mobile OTP</h2>
+<input id="phone" type="tel" placeholder="+91XXXXXXXXXX">
+<div id="recaptcha-container"></div>
+<button onclick="sendOTP()">Send OTP</button>
+<input id="otp" placeholder="Enter OTP">
+<button onclick="verifyOTP()">Verify OTP</button>
+</div>
+
+<p id="status">Welcome to LoveSetu ❤️</p>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,signInWithPhoneNumber,
+RecaptchaVerifier
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// येथे index.html मधील तुमचा पूर्ण firebaseConfig कॉपी करा
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+  projectId: "lovesetu-751cd",
+  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "59474392284",
+  appId: "PASTE_YOUR_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+let confirmationResult=null;
+let verifier=null;
+
+window.showEmail=()=>{
+document.getElementById("emailBox").style.display="block";
+document.getElementById("phoneBox").style.display="none";
+};
+
+window.showPhone=()=>{
+document.getElementById("emailBox").style.display="none";
+document.getElementById("phoneBox").style.display="block";
+};
+
+function status(msg){
+document.getElementById("status").innerText=msg;
+}
+
+window.signup=async()=>{
+try{
+await createUserWithEmailAndPassword(
+auth,
+document.getElementById("email").value,
+document.getElementById("password").value
+);
+status("Account created successfully!");
+location.href="index.html";
+}catch(e){status(e.message);}
+};
+
+window.login=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value,
+document.getElementById("password").value
+);
+status("Login successful!");
+location.href="index.html";
+}catch(e){status(e.message);}
+};
+
+window.sendOTP=async()=>{
+try{
+if(!verifier){
+verifier=new RecaptchaVerifier(auth,"recaptcha-container",{});
+}
+confirmationResult=await signInWithPhoneNumber(
+auth,
+document.getElementById("phone").value,
+verifier
+);
+status("OTP sent successfully!");
+}catch(e){status(e.message);}
+};
+
+window.verifyOTP=async()=>{
+try{
+if(!confirmationResult) throw new Error("First send OTP");
+await confirmationResult.confirm(
+document.getElementById("otp").value
+);
+status("Mobile verified successfully!");
+location.href="index.html";
+}catch(e){status(e.message);}
+};
+</script>
+</body>
+</html>
