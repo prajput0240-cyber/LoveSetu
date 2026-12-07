@@ -183,8 +183,8 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
+
 async function googleLogin() {
-  async function googleLogin() {
   try {
     const result = await signInWithPopup(auth, provider);
     alert("Welcome " + result.user.displayName);
@@ -192,12 +192,10 @@ async function googleLogin() {
     alert(error.code + ": " + error.message);
   }
 }
-getRedirectResult(auth).then((result) => {
-  if (result && result.user) {
-    alert("Welcome " + result.user.displayName);
-  }
-}).catch((error) => {
-  alert(error.message);
+
+document.getElementById("googleLoginButton")
+  .addEventListener("click", googleLogin);
+
 });
 </script>
 </body>
