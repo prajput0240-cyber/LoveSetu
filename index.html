@@ -195,6 +195,7 @@ async function googleLogin() {
   }
 }
 document.getElementById("googleLoginButton").addEventListener("click", googleLogin);
+getRedirectResult(auth).then((result) => {
   if (result && result.user) {
     alert("Welcome " + result.user.displayName);
   }
