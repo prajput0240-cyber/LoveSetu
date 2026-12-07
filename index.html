@@ -150,8 +150,7 @@ import {
   getAuth,
   onAuthStateChanged,
   GoogleAuthProvider,
-  signInWithRedirect,
-  getRedirectResult,
+  signInWithPopup,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
@@ -186,13 +185,14 @@ const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
 async function googleLogin() {
+  async function googleLogin() {
   try {
-    await signInWithRedirect(auth, provider);
+    const result = await signInWithPopup(auth, provider);
+    alert("Welcome " + result.user.displayName);
   } catch (error) {
-    alert(error.message);
+    alert(error.code + ": " + error.message);
   }
 }
-document.getElementById("googleLoginButton").addEventListener("click", googleLogin);
 getRedirectResult(auth).then((result) => {
   if (result && result.user) {
     alert("Welcome " + result.user.displayName);
