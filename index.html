@@ -227,6 +227,28 @@ async function googleLogin() {
 }
 
 document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+
+  try {
+    const profileRef = doc(db, "users", user.uid);
+    const profileSnap = await getDoc(profileRef);
+
+    if (profileSnap.exists()) {
+      const data = profileSnap.data();
+
+      document.getElementById("yourName").value = data.name || "";
+      document.getElementById("yourAge").value = data.age || "";
+      document.getElementById("yourCity").value = data.city || "";
+      document.getElementById("yourGender").value = data.gender || "";
+      document.getElementById("yourBio").value = data.bio || "";
+    }
+  } catch (error) {
+    console.error("Profile loading error:", error);
+  }
+});
+
 </script>
 </body>
 </html>
