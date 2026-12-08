@@ -183,6 +183,45 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
+window.saveProfile = async function() {
+  const user = auth.currentUser;
+
+  const name = document.getElementById("yourName").value.trim();
+  const age = Number(document.getElementById("yourAge").value);
+  const city = document.getElementById("yourCity").value.trim();
+  const gender = document.getElementById("yourGender").value;
+  const bio = document.getElementById("yourBio").value.trim();
+
+  if (!user) {
+    alert("Please login with Google first.");
+    return;
+  }
+
+  if (!name || age < 18 || !city || !gender) {
+    alert("Please complete all profile details.");
+    return;
+  }
+
+  try {
+    await setDoc(doc(db, "users", user.uid), {
+      uid: user.uid,
+      name: name,
+      age: age,
+      city: city,
+      gender: gender,
+      bio: bio,
+      email: user.email,
+      photoURL: user.photoURL || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    alert("LoveSetu Profile Saved Successfully ❤️");
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+};
+
 
 async function googleLogin() {
   try {
