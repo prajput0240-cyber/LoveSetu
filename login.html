@@ -83,7 +83,7 @@ let verifier=null;
 window.googleLogin = async () => {
   try {
     const provider = new GoogleAuthProvider();
-    await signInWithRedirect(auth, provider);
+    await signInWithPopup(auth, provider);
   } catch (e) {
     status(e.message);
   }
