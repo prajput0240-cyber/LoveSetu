@@ -196,7 +196,7 @@ getRedirectResult(auth)
     alert("Google Login Error: " + error.message);
   });
 window.saveProfile = async function() {
-  const user = auth.currentUser;
+const user = auth.currentUser || window.loggedInUser;
 
   const name = document.getElementById("yourName").value.trim();
   const age = Number(document.getElementById("yourAge").value);
