@@ -235,12 +235,28 @@ async function googleLogin() {
 
 document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
 
+
 onAuthStateChanged(auth, async (user) => {
-  if (!user) return;
+  const loginBtn = document.getElementById("googleLoginBtn");
+
+  if (!user) {
+    if (loginBtn) loginBtn.style.display = "block";
+    return;
+  }
+
+  if (loginBtn) loginBtn.style.display = "none";
 
   try {
     const profileRef = doc(db, "users", user.uid);
     const profileSnap = await getDoc(profileRef);
+
+    document.querySelectorAll(".panel").forEach(p => {
+      p.classList.remove("active");
+    });
+
+    document.querySelectorAll("nav button").forEach(b => {
+      b.classList.remove("active");
+    });
 
     if (profileSnap.exists()) {
       const data = profileSnap.data();
@@ -250,9 +266,18 @@ onAuthStateChanged(auth, async (user) => {
       document.getElementById("yourCity").value = data.city || "";
       document.getElementById("yourGender").value = data.gender || "";
       document.getElementById("yourBio").value = data.bio || "";
+
+      document.getElementById("home").classList.add("active");
+      document.querySelector('nav button[onclick*="home"]')?.classList.add("active");
+
+    } else {
+      document.getElementById("profile").classList.add("active");
+      document.querySelector('nav button[onclick*="profile"]')?.classList.add("active");
     }
+
   } catch (error) {
     console.error("Profile loading error:", error);
+    alert("Profile loading error: " + error.message);
   }
 });
 
