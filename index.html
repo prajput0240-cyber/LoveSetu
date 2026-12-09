@@ -228,8 +228,7 @@ window.saveProfile = async function() {
 
 async function googleLogin() {
   try {
-    const result = await signInWithPopup(auth, provider);
-    alert("Welcome " + result.user.displayName);
+    await signInWithRedirect(auth, provider);
   } catch (error) {
     alert(error.code + ": " + error.message);
   }
