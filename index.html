@@ -237,7 +237,7 @@ const user = auth.currentUser || window.loggedInUser;
 
 async function googleLogin() {
   try {
-    await signInWithRedirect(auth, provider);
+    signInWithPopup(auth, provider)
   } catch (error) {
     alert(error.code + ": " + error.message);
   }
