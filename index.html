@@ -226,7 +226,16 @@ const user = auth.currentUser || window.loggedInUser;
       photoURL: user.photoURL || "",
       updatedAt: serverTimestamp()
     }, { merge: true });
-
+await setDoc(doc(db, "publicProfiles", user.uid), {
+  uid: user.uid,
+  name: name,
+  age: age,
+  city: city,
+  gender: gender,
+  bio: bio,
+  photoURL: user.photoURL || "",
+  updatedAt: serverTimestamp()
+}, { merge: true });
     alert("LoveSetu Profile Saved Successfully ❤️");
 
   } catch (error) {
