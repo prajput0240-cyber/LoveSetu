@@ -364,7 +364,10 @@ window.searchMatches = async function() {
 
       const bio = document.createElement("p");
       bio.textContent = profile.bio || "";
-
+const likeButton = document.createElement("button");
+likeButton.textContent = "Like ❤️";
+likeButton.className = "primary";
+likeButton.onclick = () => window.sendLike(item.id, profile.name);
       card.append(name, details, bio);
       results.appendChild(card);
     });
