@@ -304,7 +304,36 @@ onAuthStateChanged(auth, async (user) => {
     alert("Profile loading error: " + error.message);
   }
 });
+window.sendLike = async function(targetUid, targetName) {
+  const currentUser = auth.currentUser;
 
+  if (!currentUser) {
+    alert("Please login first");
+    return;
+  }
+
+  if (currentUser.uid === targetUid) {
+    alert("You cannot like your own profile");
+    return;
+  }
+
+  try {
+    await setDoc(
+      doc(db, "likes", currentUser.uid + "_" + targetUid),
+      {
+        from: currentUser.uid,
+        to: targetUid,
+        targetName: targetName,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    alert("Like sent successfully ❤️");
+
+  } catch (error) {
+    alert("Like Error: " + error.message);
+  }
+};
 
 window.searchMatches = async function() {
   const results = document.getElementById("matchResults");
