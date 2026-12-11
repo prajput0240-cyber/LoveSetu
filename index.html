@@ -368,7 +368,7 @@ const likeButton = document.createElement("button");
 likeButton.textContent = "Like ❤️";
 likeButton.className = "primary";
 likeButton.onclick = () => window.sendLike(item.id, profile.name);
-      card.append(name, details, bio);
+      card.append(name, details, bio, likeButton);
       results.appendChild(card);
     });
 
