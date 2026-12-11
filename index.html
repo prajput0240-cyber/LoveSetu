@@ -305,6 +305,75 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+
+window.searchMatches = async function() {
+  const results = document.getElementById("matchResults");
+  const currentUser = auth.currentUser || window.loggedInUser;
+
+  results.replaceChildren();
+
+  if (!currentUser) {
+    results.textContent = "Please login with Google first.";
+    return;
+  }
+
+  results.textContent = "Searching profiles...";
+
+  try {
+    const snapshot = await getDocs(
+      collection(db, "publicProfiles")
+    );
+
+    const citySearch = document
+      .getElementById("city")
+      .value.trim().toLowerCase();
+
+    const matches = snapshot.docs.filter((item) => {
+      const profile = item.data();
+
+      if (item.id === currentUser.uid) return false;
+
+      if (
+        citySearch &&
+        !(profile.city || "").toLowerCase().includes(citySearch)
+      ) return false;
+
+      return true;
+    });
+
+    results.replaceChildren();
+
+    if (matches.length === 0) {
+      results.textContent = "No matching profiles found.";
+      return;
+    }
+
+    matches.forEach((item) => {
+      const profile = item.data();
+
+      const card = document.createElement("div");
+      card.className = "match";
+
+      const name = document.createElement("h3");
+      name.textContent = profile.name || "LoveSetu User";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Age: " + (profile.age || "N/A") +
+        " | City: " + (profile.city || "N/A");
+
+      const bio = document.createElement("p");
+      bio.textContent = profile.bio || "";
+
+      card.append(name, details, bio);
+      results.appendChild(card);
+    });
+
+  } catch (error) {
+    results.textContent = "Error: " + error.message;
+  }
+};
+
 </script>
 </body>
 </html>
