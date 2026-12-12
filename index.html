@@ -346,6 +346,53 @@ window.sendLike = async function(targetUid, targetName) {
   }
 };
 
+window.loadLikes = async function() {
+  const currentUser = auth.currentUser;
+  const likesList = document.getElementById("likesList");
+  const likesCount = document.getElementById("likesCount");
+
+  if (!currentUser) return;
+
+  likesList.replaceChildren();
+  likesCount.textContent = "Loading Likes...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "likes"));
+
+    const myLikes = snapshot.docs.filter(
+      item => item.data().to === currentUser.uid
+    );
+
+    likesCount.textContent = "You received " + myLikes.length + " Likes ❤️";
+
+    if (myLikes.length === 0) {
+      likesList.textContent = "No Likes received yet ❤️";
+      return;
+    }
+
+    for (const item of myLikes) {
+      const like = item.data();
+      const profileSnap = await getDoc(
+        doc(db, "users", like.from)
+      );
+
+      const card = document.createElement("div");
+      card.className = "match";
+
+      const name = document.createElement("h3");
+      name.textContent = profileSnap.exists()
+        ? profileSnap.data().name
+        : "LoveSetu User";
+
+      card.appendChild(name);
+      likesList.appendChild(card);
+    }
+  } catch (error) {
+    likesCount.textContent = "Error loading Likes";
+    console.error(error);
+  }
+};
+
 window.searchMatches = async function() {
   const results = document.getElementById("matchResults");
   const currentUser = auth.currentUser || window.loggedInUser;
