@@ -230,6 +230,7 @@ const user = auth.currentUser || window.loggedInUser;
       age: age,
       city: city,
       gender: gender,
+      lookingFor: lookingFor,
       bio: bio,
       email: user.email,
       photoURL: user.photoURL || "",
@@ -241,6 +242,7 @@ await setDoc(doc(db, "publicProfiles", user.uid), {
   age: age,
   city: city,
   gender: gender,
+  lookingFor: lookingFor,
   bio: bio,
   photoURL: user.photoURL || "",
   updatedAt: serverTimestamp()
