@@ -210,6 +210,7 @@ const user = auth.currentUser || window.loggedInUser;
   const age = Number(document.getElementById("yourAge").value);
   const city = document.getElementById("yourCity").value.trim();
   const gender = document.getElementById("yourGender").value;
+  const lookingFor = document.getElementById("lookingFor").value;
   const bio = document.getElementById("yourBio").value.trim();
 
   if (!user) {
