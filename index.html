@@ -364,7 +364,11 @@ window.searchMatches = async function() {
     const citySearch = document
       .getElementById("city")
       .value.trim().toLowerCase();
+const myProfile = snapshot.docs
+  .find(item => item.id === currentUser.uid)?.data();
 
+const myGender = myProfile?.gender;
+const myPreference = myProfile?.lookingFor;
     const matches = snapshot.docs.filter((item) => {
       const profile = item.data();
 
