@@ -373,7 +373,7 @@ window.loadLikes = async function() {
     for (const item of myLikes) {
       const like = item.data();
       const profileSnap = await getDoc(
-        doc(db, "users", like.from)
+        doc(db, "publicProfiles", like.from)
       );
 
       const card = document.createElement("div");
