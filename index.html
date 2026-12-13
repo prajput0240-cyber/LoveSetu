@@ -395,7 +395,8 @@ window.loadLikes = async function() {
 
 window.searchMatches = async function() {
   const results = document.getElementById("matchResults");
-  const currentUser = auth.currentUser || window.loggedInUser;
+  await auth.authStateReady();
+const currentUser = auth.currentUser;
 
   results.replaceChildren();
 
