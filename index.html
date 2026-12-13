@@ -364,9 +364,7 @@ window.loadLikes = async function() {
   )
 );
 
-    const myLikes = snapshot.docs.filter(
-      item => item.data().to === currentUser.uid
-    );
+    const myLikes = snapshot.docs;
 
     likesCount.textContent = "You received " + myLikes.length + " Likes ❤️";
 
