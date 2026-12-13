@@ -408,7 +408,7 @@ window.searchMatches = async function() {
 
   try {
     const snapshot = await getDocs(
-      collection(db, "users")
+      collection(db, "publicProfiles")
     );
 
     const citySearch = document
