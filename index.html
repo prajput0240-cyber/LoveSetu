@@ -357,7 +357,12 @@ window.loadLikes = async function() {
   likesCount.textContent = "Loading Likes...";
 
   try {
-    const snapshot = await getDocs(collection(db, "likes"));
+    const snapshot = await getDocs(
+  query(
+    collection(db, "likes"),
+    where("to", "==", currentUser.uid)
+  )
+);
 
     const myLikes = snapshot.docs.filter(
       item => item.data().to === currentUser.uid
