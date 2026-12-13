@@ -347,6 +347,7 @@ window.sendLike = async function(targetUid, targetName) {
 };
 
 window.loadLikes = async function() {
+  await auth.authStateReady();
   const currentUser = auth.currentUser;
   const likesList = document.getElementById("likesList");
   const likesCount = document.getElementById("likesCount");
