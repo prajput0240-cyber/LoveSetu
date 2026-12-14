@@ -424,6 +424,57 @@ window.loadLikes = async function() {
   }
 };
 
+window.loadMatches = async function() {
+  await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  const matchesList = document.getElementById("matchesList");
+
+  if (!currentUser) return;
+
+  matchesList.replaceChildren();
+
+  try {
+    const snapshot = await getDocs(
+      query(
+        collection(db, "matches"),
+        where("users", "array-contains", currentUser.uid)
+      )
+    );
+
+    if (snapshot.empty) {
+      matchesList.textContent = "No matches yet ❤️";
+      return;
+    }
+
+    for (const item of snapshot.docs) {
+      const match = item.data();
+      const otherUid = match.users.find(
+        uid => uid !== currentUser.uid
+      );
+
+      if (!otherUid) continue;
+
+      const profileSnap = await getDoc(
+        doc(db, "publicProfiles", otherUid)
+      );
+
+      const card = document.createElement("div");
+      card.className = "match";
+
+      const name = document.createElement("h3");
+      name.textContent = profileSnap.exists()
+        ? profileSnap.data().name
+        : "LoveSetu User";
+
+      card.appendChild(name);
+      matchesList.appendChild(card);
+    }
+  } catch (error) {
+    console.error(error);
+    matchesList.textContent = "Error loading matches";
+  }
+};
+
 window.searchMatches = async function() {
   const results = document.getElementById("matchResults");
   await auth.authStateReady();
