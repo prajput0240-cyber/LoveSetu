@@ -439,6 +439,20 @@ const myPreference = myProfile?.lookingFor || "both";
 
       if (item.id === currentUser.uid) return false;
 
+const theirGender = (profile.gender || "").toLowerCase();
+const theirPreference = (profile.lookingFor || "both").toLowerCase();
+
+const myGenderValue = (myGender || "").toLowerCase();
+const myPreferenceValue = (myPreference || "both").toLowerCase();
+
+const accepts = (preference, gender) =>
+    preference === "both" || preference === gender;
+
+if (
+    !accepts(myPreferenceValue, theirGender) ||
+    !accepts(theirPreference, myGenderValue)
+) return false;
+
       if (
         citySearch &&
         !(profile.city || "").toLowerCase().includes(citySearch)
