@@ -343,7 +343,22 @@ window.sendLike = async function(targetUid, targetName) {
         createdAt: serverTimestamp()
       }
     );
+const reverseLike = await getDoc(
+  doc(db, "likes", targetUid + "_" + currentUser.uid)
+);
 
+if (reverseLike.exists()) {
+  const matchId = [currentUser.uid, targetUid].sort().join("_");
+
+  await setDoc(doc(db, "matches", matchId), {
+    users: [currentUser.uid, targetUid],
+    createdAt: serverTimestamp(),
+    status: "matched"
+  });
+
+  alert("It's a Match! ❤️");
+  return;
+}
     alert("Like sent successfully ❤️");
 
   } catch (error) {
