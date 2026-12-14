@@ -142,6 +142,11 @@ let index=0,likes=0;
 function show(id,btn){
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
  document.getElementById(id).classList.add('active');
+
+if (id === 'likes' && typeof window.loadLikes === 'function') {
+    window.loadLikes();
+}
+
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
  btn.classList.add('active');
 }
