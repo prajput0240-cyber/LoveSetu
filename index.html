@@ -343,7 +343,15 @@ window.sendLike = async function(targetUid, targetName) {
         createdAt: serverTimestamp()
       }
     );
-
+await setDoc(
+  doc(db, "likes", currentUser.uid + "_" + targetUid),
+  {
+    from: currentUser.uid,
+    to: targetUid,
+    targetName: targetName,
+    createdAt: serverTimestamp()
+  }
+);
     alert("Like sent successfully ❤️");
 
   } catch (error) {
