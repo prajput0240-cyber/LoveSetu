@@ -339,7 +339,7 @@ window.sendLike = async function(targetUid, targetName) {
     alert("You cannot like your own profile");
     return;
   }
-
+let likeStep = "saving like";
   try {
     await setDoc(
       doc(db, "likes", currentUser.uid + "_" + targetUid),
