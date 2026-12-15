@@ -417,6 +417,23 @@ window.loadLikes = async function() {
         : "LoveSetu User";
 const details = document.createElement("p");
 
+const photo = document.createElement("img");
+
+photo.src = profileSnap.exists()
+  ? (profileSnap.data().photoURL || "")
+  : "";
+
+photo.alt = "Profile Photo";
+photo.style.width = "100%";
+photo.style.height = "220px";
+photo.style.objectFit = "cover";
+photo.style.borderRadius = "16px";
+photo.style.marginBottom = "15px";
+
+if (!photo.src) {
+  photo.style.display = "none";
+}
+
 if (profileSnap.exists()) {
     const profile = profileSnap.data();
 
@@ -432,8 +449,9 @@ if (profileSnap.exists()) {
     };
 }
 
+card.appendChild(photo);
 card.appendChild(details);
-      card.appendChild(name);
+card.appendChild(name);
       likesList.appendChild(card);
     }
   } catch (error) {
