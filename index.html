@@ -415,7 +415,24 @@ window.loadLikes = async function() {
       name.textContent = profileSnap.exists()
         ? profileSnap.data().name
         : "LoveSetu User";
+const details = document.createElement("p");
 
+if (profileSnap.exists()) {
+    const profile = profileSnap.data();
+
+    details.textContent =
+        "Age: " + (profile.age || "N/A") +
+        " | City: " + (profile.city || "N/A") +
+        " | Bio: " + (profile.bio || "N/A");
+
+    card.style.cursor = "pointer";
+
+    card.onclick = () => {
+        alert(details.textContent);
+    };
+}
+
+card.appendChild(details);
       card.appendChild(name);
       likesList.appendChild(card);
     }
