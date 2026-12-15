@@ -350,6 +350,7 @@ let likeStep = "saving like";
         createdAt: serverTimestamp()
       }
     );
+    likeStep = "checking reverse like";
 const reverseLike = await getDoc(
   doc(db, "likes", targetUid + "_" + currentUser.uid)
 );
