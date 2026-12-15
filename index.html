@@ -582,7 +582,20 @@ if (
 
       const card = document.createElement("div");
       card.className = "match";
+const photo = document.createElement("img");
 
+photo.src = profile.photoURL || "";
+photo.alt = "Profile Photo";
+
+photo.style.width = "100%";
+photo.style.height = "220px";
+photo.style.objectFit = "cover";
+photo.style.borderRadius = "16px";
+photo.style.marginBottom = "15px";
+
+if (!photo.src) {
+    photo.style.display = "none";
+}
       const name = document.createElement("h3");
       name.textContent = profile.name || "LoveSetu User";
 
@@ -597,7 +610,7 @@ const likeButton = document.createElement("button");
 likeButton.textContent = "Like ❤️";
 likeButton.className = "primary";
 likeButton.onclick = () => window.sendLike(item.id, profile.name);
-      card.append(name, details, bio, likeButton);
+     card.append(photo, name, details, bio, likeButton);
       results.appendChild(card);
     });
 
