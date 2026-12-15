@@ -630,6 +630,168 @@ likeButton.onclick = () => window.sendLike(item.id, profile.name);
   }
 };
 
+let activeChatUnsubscribe = null;
+
+window.loadChats = async function () {
+  await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  const chatList = document.getElementById("chatList");
+
+  if (!currentUser) {
+    chatList.textContent = "Please login first.";
+    return;
+  }
+
+  chatList.replaceChildren();
+
+  try {
+    const snapshot = await getDocs(
+      query(
+        collection(db, "matches"),
+        where("users", "array-contains", currentUser.uid)
+      )
+    );
+
+    if (snapshot.empty) {
+      chatList.textContent = "No matches yet ❤️";
+      return;
+    }
+
+    for (const item of snapshot.docs) {
+      const match = item.data();
+      const otherUid = match.users.find(
+        uid => uid !== currentUser.uid
+      );
+
+      if (!otherUid) continue;
+
+      const profileSnap = await getDoc(
+        doc(db, "publicProfiles", otherUid)
+      );
+
+      const profile = profileSnap.exists()
+        ? profileSnap.data()
+        : {};
+
+      const button = document.createElement("button");
+      button.className = "primary";
+      button.textContent = "💬 " + (profile.name || "LoveSetu User");
+
+      button.onclick = () =>
+        window.openChat(otherUid, profile.name || "LoveSetu User");
+
+      chatList.appendChild(button);
+    }
+  } catch (error) {
+    chatList.textContent = "Error: " + error.message;
+    console.error(error);
+  }
+};
+
+window.openChat = async function (otherUid, otherName) {
+  await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  const chatList = document.getElementById("chatList");
+
+  if (!currentUser) return;
+
+  if (activeChatUnsubscribe) {
+    activeChatUnsubscribe();
+    activeChatUnsubscribe = null;
+  }
+
+  chatList.replaceChildren();
+
+  const backButton = document.createElement("button");
+  backButton.textContent = "← Back to Chats";
+  backButton.onclick = () => window.loadChats();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Chat with " + otherName;
+
+  const messageBox = document.createElement("div");
+  messageBox.style.cssText =
+    "height:300px;overflow-y:auto;padding:10px;background:#f5f5f5;border-radius:12px;margin:10px 0;";
+
+  const form = document.createElement("form");
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Type your message...";
+  input.required = true;
+  input.style.width = "70%";
+
+  const sendButton = document.createElement("button");
+  sendButton.type = "submit";
+  sendButton.textContent = "Send";
+
+  form.append(input, sendButton);
+  chatList.append(backButton, heading, messageBox, form);
+
+  const chatId = [currentUser.uid, otherUid].sort().join("_");
+
+  const messagesRef = collection(
+    db, "chats", chatId, "messages"
+  );
+
+  const messagesQuery = query(
+    messagesRef,
+    orderBy("createdAt", "asc")
+  );
+
+  activeChatUnsubscribe = onSnapshot(
+    messagesQuery,
+    snapshot => {
+      messageBox.replaceChildren();
+
+      snapshot.forEach(messageDoc => {
+        const message = messageDoc.data();
+        const line = document.createElement("p");
+
+        line.textContent =
+          (message.from === currentUser.uid ? "You: " : otherName + ": ") +
+          message.text;
+
+        line.style.cssText =
+          "padding:10px;margin:6px;border-radius:10px;background:" +
+          (message.from === currentUser.uid ? "#d9fdd3" : "#ffffff");
+
+        messageBox.appendChild(line);
+      });
+
+      messageBox.scrollTop = messageBox.scrollHeight;
+    },
+    error => {
+      messageBox.textContent = "Chat error: " + error.message;
+    }
+  );
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+
+    const messageText = input.value.trim();
+    if (!messageText) return;
+
+    sendButton.disabled = true;
+
+    try {
+      await addDoc(messagesRef, {
+        from: currentUser.uid,
+        to: otherUid,
+        text: messageText,
+        createdAt: serverTimestamp()
+      });
+
+      input.value = "";
+    } catch (error) {
+      alert("Message not sent: " + error.message);
+    }
+
+    sendButton.disabled = false;
+  };
+};
+
+window.loadChats();
+
 </script>
 </body>
 </html>
