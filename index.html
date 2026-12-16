@@ -778,11 +778,12 @@ await setDoc(doc(db, "chats", chatId), {
 
     try {
       await addDoc(messagesRef, {
-        from: currentUser.uid,
-        to: otherUid,
-        text: messageText,
-        createdAt: serverTimestamp()
-      });
+    from: currentUser.uid,
+    senderId: currentUser.uid,
+    to: otherUid,
+    text: messageText,
+    createdAt: serverTimestamp()
+});
 
       input.value = "";
     } catch (error) {
