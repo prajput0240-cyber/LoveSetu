@@ -728,7 +728,10 @@ window.openChat = async function (otherUid, otherName) {
   chatList.append(backButton, heading, messageBox, form);
 
   const chatId = [currentUser.uid, otherUid].sort().join("_");
-
+await setDoc(doc(db, "chats", chatId), {
+    users: [currentUser.uid, otherUid],
+    updatedAt: serverTimestamp()
+}, { merge: true });
   const messagesRef = collection(
     db, "chats", chatId, "messages"
   );
