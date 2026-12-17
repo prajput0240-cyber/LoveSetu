@@ -735,8 +735,34 @@ window.openChat = async function (otherUid, otherName) {
   input.style.width = "70%";
 
   const sendButton = document.createElement("button");
-  sendButton.type = "button";
+  sendButton.type = "submit";
   sendButton.textContent = "Send";
+  sendButton.className = "primary";
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const messageText = input.value.trim();
+    if (!messageText || sendButton.disabled) return;
+    sendButton.disabled = true;
+    sendButton.textContent = "Sending...";
+    try {
+      await addDoc(messagesRef, {
+        from: currentUser.uid,
+        senderId: currentUser.uid,
+        to: otherUid,
+        text: messageText,
+        createdAt: serverTimestamp()
+      });
+      input.value = "";
+      sendButton.textContent = "Send";
+    } catch (error) {
+      alert("Message not sent: " + error.message);
+      sendButton.textContent = "Retry";
+    } finally {
+      sendButton.disabled = false;
+    }
+  });
 
   form.append(input, sendButton);
   chatList.append(backButton, heading, messageBox, form);
@@ -786,30 +812,7 @@ const chatRef = doc(db, "chats", chatId);
     }
   );
 
-  sendButton.onclick = async function() {
 
-    const messageText = input.value.trim();
-    if (!messageText) return;
-
-    sendButton.disabled = true;
-
-    try {
-        await addDoc(messagesRef, {
-            from: currentUser.uid,
-            senderId: currentUser.uid,
-            to: otherUid,
-            text: messageText,
-            createdAt: serverTimestamp()
-        });
-
-        input.value = "";
-
-    } catch (error) {
-        alert("Message not sent: " + error.message);
-    }
-
-    sendButton.disabled = false;
-  };
 };
 
 window.loadChats();
