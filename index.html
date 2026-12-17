@@ -797,7 +797,7 @@ window.openChat = async function (otherUid, otherName) {
           message.text;
 
         line.style.cssText =
-          "padding:10px;margin:6px;border-radius:10px;background:" +
+          "padding:10px;margin:6px;border-radius:10px;color:#222222;white-space:pre-wrap;overflow-wrap:anywhere;background:" +
           (message.from === currentUser.uid ? "#d9fdd3" : "#ffffff");
 
         messageBox.appendChild(line);
