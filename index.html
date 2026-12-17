@@ -43,28 +43,10 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;borde
  <div class="tag">Real connections</div>
 </header>
 
-<button class="primary" id="googleLoginBtn" type="button"
-Continue with Google
-</button>
+<button class="primary" id="googleLoginBtn" type="button">Continue with Google</button>
 
 <main>
- <section id="home" class="panel active">
-  <h1>Find your special someone ❤️</h1>
-  <p class="sub">Meaningful connections begin with one hello.</p>
-  <div class="card">
-   <div class="photo" id="photo">🌸<small id="location">India • New here</small></div>
-   <div class="info">
-    <h2 id="person">Ananya, 25</h2>
-    <p id="bio">Loves travelling, music and meaningful conversations. Looking for a genuine connection.</p>
-   </div>
-  </div>
-  <div class="actions">
-   <button class="action" onclick="nextPerson()">✕</button>
-   <button class="action like" onclick="likePerson()">♥</button>
-   <button class="action" onclick="nextPerson()">➜</button>
-  </div>
-  <p class="notice" id="feedback">Demo profiles only. No real users are connected yet.</p>
- </section>
+ <section id="home" class="panel active"><h1>Welcome to LoveSetu ❤️</h1><p class="sub">Discover genuine connections. Complete your profile, then explore real members who match your preferences.</p><div class="match"><h3>Your next step</h3><p class="sub">Use Explore to find real profiles. Likes and matches are saved to your LoveSetu account.</p><button class="primary" onclick="show('explore',document.querySelector('nav button[onclick*=explore]'))">Explore Members</button></div></section>
 
  <section id="explore" class="panel">
   <h1>Explore 🔎</h1>
@@ -134,7 +116,7 @@ Continue with Google
   <img id="profilePhotoPreview" alt="Profile Photo" style="width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;">
 </div>
 
-  <button class="primary" onclick="saveProfile()">Save demo profile</button>
+  <button class="primary" onclick="saveProfile()">Save Profile</button>
   <p class="notice">Please use accurate information. LoveSetu is intended for adults aged 18 and above.</p>
  </section>
 </main>
@@ -142,47 +124,26 @@ Continue with Google
  <button class="active" onclick="show('home',this)"><b>⌂</b>Home</button>
  <button onclick="show('likes',this)"><b>♥</b>Likes</button>
  <button onclick="show('explore',this)"><b>⌕</b>Explore</button>
+ <button onclick="show('matches',this)"><b>♥</b>Matches</button>
 <button onclick="show('inbox',this)"><b>💬</b>Inbox</button>
  <button onclick="show('profile',this)"><b>☺</b>Profile</button>
 </nav>
 <script>
-const people=[
- {name:"Ananya, 25",bio:"Loves travelling, music and meaningful conversations. Looking for a genuine connection.",photo:"🌸",location:"India • New here"},
- {name:"Riya, 27",bio:"Enjoys books, coffee and discovering new places.",photo:"🌷",location:"India • New here"},
- {name:"Aarav, 26",bio:"Music lover, foodie and weekend explorer.",photo:"🌻",location:"India • New here"}
-];
-let index=0,likes=0;
 function show(id,btn){
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
-
-if (id === 'likes' && typeof window.loadLikes === 'function') {
-    window.loadLikes();
-}
-
+ document.getElementById(id)?.classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- btn.classList.add('active');
-}
-function nextPerson(){
- index=(index+1)%people.length;
- const p=people[index];
- document.getElementById('person').textContent=p.name;
- document.getElementById('bio').textContent=p.bio;
- document.getElementById('photo').firstChild.nodeValue = p.photo;
- document.getElementById('location').textContent=p.location;
- document.getElementById('feedback').textContent="Showing sample profile "+(index+1)+" of "+people.length;
-}
-function likePerson(){
- likes++;
- document.getElementById('likesCount').textContent=likes+" Likes sent";
- document.getElementById('feedback').textContent="Like saved in this demo ❤️";
- nextPerson();
+ if(btn) btn.classList.add('active');
+ if(id==='likes') window.loadLikes?.();
+ if(id==='matches') window.loadMatches?.();
+ if(id==='inbox') window.loadChats?.();
 }
 
 </script>
 <script type="module">
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -227,14 +188,21 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 const provider = new GoogleAuthProvider();
 document.getElementById("googleLoginBtn")?.addEventListener("click", async () => {
-  try {
-    const result = await signInWithPopup(auth, provider);
-    alert("Logged in as: " + result.user.displayName);
-  } catch (error) {
-    alert("Login error: " + error.message);
-  }
+  try { await signInWithPopup(auth, provider); }
+  catch (error) { alert("Login error: " + error.message); }
+});
+const photoInput = document.getElementById("profilePhoto");
+const photoPreview = document.getElementById("profilePhotoPreview");
+photoInput?.addEventListener("change", () => {
+  const file = photoInput.files?.[0];
+  if (!file) { photoPreview.style.display = "none"; return; }
+  if (!file.type.startsWith("image/")) { alert("Please choose an image file."); photoInput.value = ""; return; }
+  if (file.size > 5 * 1024 * 1024) { alert("Please choose an image smaller than 5 MB."); photoInput.value = ""; return; }
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.style.display = "block";
 });
 window.saveProfile = async function() {
 await auth.authStateReady();
@@ -257,6 +225,13 @@ const user = auth.currentUser || window.loggedInUser;
   }
 
   try {
+    let photoURL = user.photoURL || "";
+    const photoFile = document.getElementById("profilePhoto").files?.[0];
+    if (photoFile) {
+      const imageRef = storageRef(storage, "profilePhotos/" + user.uid + "/" + Date.now() + "_" + photoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_"));
+      await uploadBytes(imageRef, photoFile, { contentType: photoFile.type });
+      photoURL = await getDownloadURL(imageRef);
+    }
     await setDoc(doc(db, "users", user.uid), {
       uid: user.uid,
       name: name,
@@ -266,7 +241,7 @@ const user = auth.currentUser || window.loggedInUser;
       lookingFor: lookingFor,
       bio: bio,
       email: user.email,
-      photoURL: user.photoURL || "",
+      photoURL: photoURL,
       updatedAt: serverTimestamp()
     }, { merge: true });
 await setDoc(doc(db, "publicProfiles", user.uid), {
@@ -277,7 +252,7 @@ await setDoc(doc(db, "publicProfiles", user.uid), {
   gender: gender,
   lookingFor: lookingFor,
   bio: bio,
-  photoURL: user.photoURL || "",
+  photoURL: photoURL,
   updatedAt: serverTimestamp()
 }, { merge: true });
     alert("LoveSetu Profile Saved Successfully ❤️");
@@ -289,20 +264,6 @@ await setDoc(doc(db, "publicProfiles", user.uid), {
 
 
 
-async function googleLogin() {
-  try {
-alert("Google Login Function Started");
-    const result = await signInWithPopup(auth, provider);
-    alert("Google Popup Completed");
-window.loggedInUser = result.user;
-  } catch (error) {
-    alert(error.code + ": " + error.message);
-  }
-}
-
-
-window.googleLogin = googleLogin;
-document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
 onAuthStateChanged(auth, async (user) => {
   window.loggedInUser = user;
   const loginBtn = document.getElementById("googleLoginBtn");
@@ -334,6 +295,7 @@ onAuthStateChanged(auth, async (user) => {
       document.getElementById("yourCity").value = data.city || "";
       document.getElementById("yourGender").value = data.gender || "";
       document.getElementById("yourBio").value = data.bio || "";
+      document.getElementById("lookingFor").value = data.lookingFor || "";
 
       document.getElementById("home").classList.add("active");
       document.querySelector('nav button[onclick*="home"]')?.classList.add("active");
@@ -518,12 +480,21 @@ window.loadMatches = async function() {
       const card = document.createElement("div");
       card.className = "match";
 
+      const profile = profileSnap.exists() ? profileSnap.data() : {};
+      const photo = document.createElement("img");
+      photo.src = profile.photoURL || "";
+      photo.alt = "Profile photo";
+      photo.style.cssText = "width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:12px;";
+      if (!profile.photoURL) photo.style.display = "none";
       const name = document.createElement("h3");
-      name.textContent = profileSnap.exists()
-        ? profileSnap.data().name
-        : "LoveSetu User";
-
-      card.appendChild(name);
+      name.textContent = profile.name || "LoveSetu User";
+      const details = document.createElement("p");
+      details.textContent = [profile.age ? profile.age + " years" : "", profile.city || ""].filter(Boolean).join(" • ");
+      const messageButton = document.createElement("button");
+      messageButton.className = "primary";
+      messageButton.textContent = "Send Message 💬";
+      messageButton.onclick = () => window.openChat(otherUid, profile.name || "LoveSetu User");
+      card.append(photo, name, details, messageButton);
       matchesList.appendChild(card);
     }
   } catch (error) {
@@ -627,11 +598,19 @@ if (!photo.src) {
 
       const bio = document.createElement("p");
       bio.textContent = profile.bio || "";
-const likeButton = document.createElement("button");
-likeButton.textContent = "Like ❤️";
-likeButton.className = "primary";
-likeButton.onclick = () => window.sendLike(item.id, profile.name);
-     card.append(photo, name, details, bio, likeButton);
+const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:10px;";
+      const likeButton = document.createElement("button");
+      likeButton.textContent = "Like ❤️";
+      likeButton.className = "primary";
+      likeButton.onclick = () => window.sendLike(item.id, profile.name);
+      const passButton = document.createElement("button");
+      passButton.textContent = "Pass";
+      passButton.className = "primary";
+      passButton.style.background = "#594b61";
+      passButton.onclick = () => card.remove();
+      actions.append(likeButton, passButton);
+      card.append(photo, name, details, bio, actions);
       results.appendChild(card);
     });
 
@@ -683,14 +662,19 @@ window.loadChats = async function () {
         ? profileSnap.data()
         : {};
 
+      const card = document.createElement("div");
+      card.className = "match";
+      const photo = document.createElement("img");
+      photo.src = profile.photoURL || "";
+      photo.alt = "Profile photo";
+      photo.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:12px;";
+      if (!profile.photoURL) photo.style.display = "none";
       const button = document.createElement("button");
       button.className = "primary";
       button.textContent = "💬 " + (profile.name || "LoveSetu User");
-
-      button.onclick = () =>
-        window.openChat(otherUid, profile.name || "LoveSetu User");
-
-      chatList.appendChild(button);
+      button.onclick = () => window.openChat(otherUid, profile.name || "LoveSetu User");
+      card.append(photo, button);
+      chatList.appendChild(card);
     }
   } catch (error) {
     chatList.textContent = "Error: " + error.message;
@@ -801,6 +785,7 @@ await setDoc(doc(db, "chats", chatId), {
     }
 
     sendButton.disabled = false;
+  };
 };
 
 window.loadChats();
