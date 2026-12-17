@@ -228,7 +228,14 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
-
+document.getElementById("googleLoginBtn")?.addEventListener("click", async () => {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    alert("Logged in as: " + result.user.displayName);
+  } catch (error) {
+    alert("Login error: " + error.message);
+  }
+});
 window.saveProfile = async function() {
 await auth.authStateReady();
 const user = auth.currentUser || window.loggedInUser;
