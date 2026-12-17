@@ -495,9 +495,14 @@ window.loadMatches = async function() {
       const details = document.createElement("p");
       details.textContent = [profile.age ? profile.age + " years" : "", profile.city || ""].filter(Boolean).join(" • ");
       const messageButton = document.createElement("button");
+      messageButton.type = "button";
       messageButton.className = "primary";
       messageButton.textContent = "Send Message 💬";
-      messageButton.onclick = () => window.openChat(otherUid, profile.name || "LoveSetu User");
+      messageButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.openChat(otherUid, profile.name || "LoveSetu User");
+      });
       card.append(photo, name, details, messageButton);
       matchesList.appendChild(card);
     }
@@ -674,9 +679,14 @@ window.loadChats = async function () {
       photo.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:12px;";
       if (!profile.photoURL) photo.style.display = "none";
       const button = document.createElement("button");
+      button.type = "button";
       button.className = "primary";
       button.textContent = "💬 " + (profile.name || "LoveSetu User");
-      button.onclick = () => window.openChat(otherUid, profile.name || "LoveSetu User");
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.openChat(otherUid, profile.name || "LoveSetu User");
+      });
       card.append(photo, button);
       chatList.appendChild(card);
     }
