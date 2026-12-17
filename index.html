@@ -283,7 +283,6 @@ await setDoc(doc(db, "publicProfiles", user.uid), {
 
 
 async function googleLogin() {
-  alert("Google button clicked");
   try {
 
     const result = await signInWithPopup(auth, provider);
