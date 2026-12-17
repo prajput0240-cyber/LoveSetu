@@ -693,6 +693,11 @@ window.openChat = async function (otherUid, otherName) {
 
   if (!currentUser) return;
 
+  // Open the Inbox panel when a user starts chat from the Matches screen.
+  if (typeof window.show === "function") {
+    window.show("inbox", document.querySelector('nav button[onclick*="inbox"]'));
+  }
+
   if (activeChatUnsubscribe) {
     activeChatUnsubscribe();
     activeChatUnsubscribe = null;
