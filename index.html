@@ -168,7 +168,7 @@ function nextPerson(){
  const p=people[index];
  document.getElementById('person').textContent=p.name;
  document.getElementById('bio').textContent=p.bio;
- document.getElementById('photo').firstChild.textContent=p.photo;
+ document.getElementById('photo').firstChild.nodeValue = p.photo;
  document.getElementById('location').textContent=p.location;
  document.getElementById('feedback').textContent="Showing sample profile "+(index+1)+" of "+people.length;
 }
