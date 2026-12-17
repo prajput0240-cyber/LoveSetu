@@ -285,7 +285,7 @@ await setDoc(doc(db, "publicProfiles", user.uid), {
 
 async function googleLogin() {
   try {
-
+alert("Google Login Function Started");
     const result = await signInWithPopup(auth, provider);
     alert("Google Popup Completed");
 window.loggedInUser = result.user;
