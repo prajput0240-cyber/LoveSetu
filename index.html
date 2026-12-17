@@ -703,10 +703,11 @@ window.openChat = async function (otherUid, otherName) {
 
   if (!currentUser) return;
 
-  // Open the Inbox panel when a user starts chat from the Matches screen.
-  if (typeof window.show === "function") {
-    window.show("inbox", document.querySelector('nav button[onclick*="inbox"]'));
-  }
+  // Switch to Inbox without triggering loadChats again.
+  document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+  document.getElementById("inbox")?.classList.add("active");
+  document.querySelectorAll("nav button").forEach(button => button.classList.remove("active"));
+  document.querySelector('nav button[onclick*="inbox"]')?.classList.add("active");
 
   if (activeChatUnsubscribe) {
     activeChatUnsubscribe();
