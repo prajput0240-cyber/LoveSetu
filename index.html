@@ -292,7 +292,11 @@ window.loggedInUser = result.user;
     alert(error.code + ": " + error.message);
   }
 }
+}
 
+window.googleLogin = googleLogin;
+
+document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
 document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
 
 
