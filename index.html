@@ -341,11 +341,15 @@ const reverseLike = await getDoc(
 if (reverseLike.exists()) {
   const matchId = [currentUser.uid, targetUid].sort().join("_");
 
-  await setDoc(doc(db, "matches", matchId), {
-    users: [currentUser.uid, targetUid],
-    createdAt: serverTimestamp(),
-    status: "matched"
-  });
+  const matchRef = doc(db, "matches", matchId);
+  const existingMatch = await getDoc(matchRef);
+  if (!existingMatch.exists()) {
+    await setDoc(matchRef, {
+      users: [currentUser.uid, targetUid],
+      createdAt: serverTimestamp(),
+      status: "matched"
+    });
+  }
 
   alert("It's a Match! ❤️");
   return;
@@ -722,10 +726,14 @@ window.openChat = async function (otherUid, otherName) {
   chatList.append(backButton, heading, messageBox, form);
 
   const chatId = [currentUser.uid, otherUid].sort().join("_");
-await setDoc(doc(db, "chats", chatId), {
-    users: [currentUser.uid, otherUid],
-    updatedAt: serverTimestamp()
-}, { merge: true });
+const chatRef = doc(db, "chats", chatId);
+  const existingChat = await getDoc(chatRef);
+  if (!existingChat.exists()) {
+    await setDoc(chatRef, {
+      users: [currentUser.uid, otherUid],
+      updatedAt: serverTimestamp()
+    });
+  }
   const messagesRef = collection(
     db, "chats", chatId, "messages"
   );
