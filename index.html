@@ -721,7 +721,7 @@ window.openChat = async function (otherUid, otherName) {
   input.style.width = "70%";
 
   const sendButton = document.createElement("button");
-  sendButton.type = "submit";
+  sendButton.type = "button";
   sendButton.textContent = "Send";
 
   form.append(input, sendButton);
@@ -768,8 +768,7 @@ await setDoc(doc(db, "chats", chatId), {
     }
   );
 
-  form.onsubmit = async function (event) {
-    event.preventDefault();
+  sendButton.onclick = async function() {
 
     const messageText = input.value.trim();
     if (!messageText) return;
@@ -777,21 +776,21 @@ await setDoc(doc(db, "chats", chatId), {
     sendButton.disabled = true;
 
     try {
-      await addDoc(messagesRef, {
-    from: currentUser.uid,
-    senderId: currentUser.uid,
-    to: otherUid,
-    text: messageText,
-    createdAt: serverTimestamp()
-});
+        await addDoc(messagesRef, {
+            from: currentUser.uid,
+            senderId: currentUser.uid,
+            to: otherUid,
+            text: messageText,
+            createdAt: serverTimestamp()
+        });
 
-      input.value = "";
+        input.value = "";
+
     } catch (error) {
-      alert("Message not sent: " + error.message);
+        alert("Message not sent: " + error.message);
     }
 
     sendButton.disabled = false;
-  };
 };
 
 window.loadChats();
