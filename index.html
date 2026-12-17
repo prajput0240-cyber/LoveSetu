@@ -295,6 +295,7 @@ window.loggedInUser = result.user;
 
 
 window.googleLogin = googleLogin;
+document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
 onAuthStateChanged(auth, async (user) => {
   window.loggedInUser = user;
   const loginBtn = document.getElementById("googleLoginBtn");
