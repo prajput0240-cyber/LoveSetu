@@ -728,6 +728,9 @@ window.openChat = async function (otherUid, otherName) {
     "height:300px;overflow-y:auto;padding:10px;background:#e83e78;color:#ffffff;border-radius:12px;margin:10px 0;";
 
   const chatId = [currentUser.uid, otherUid].sort().join("_");
+  const chatPathInfo = document.createElement("p");
+  chatPathInfo.textContent = "Chat ID: " + chatId;
+  chatPathInfo.style.cssText = "font-size:10px;color:#ffffff;overflow-wrap:anywhere;opacity:.8;";
   const messagesRef = collection(db, "chats", chatId, "messages");
 
   const form = document.createElement("form");
@@ -773,7 +776,7 @@ window.openChat = async function (otherUid, otherName) {
   });
 
   form.append(input, sendButton);
-  chatList.append(backButton, heading, messageBox, form);
+  chatList.append(backButton, heading, chatPathInfo, messageBox, form);
 
   const chatRef = doc(db, "chats", chatId);
   const existingChat = await getDoc(chatRef);
