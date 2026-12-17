@@ -757,6 +757,11 @@ window.openChat = async function (otherUid, otherName) {
         text: messageText,
         createdAt: serverTimestamp()
       });
+      const sentLine = document.createElement("p");
+      sentLine.textContent = "You: " + messageText;
+      sentLine.style.cssText = "padding:10px;margin:6px;border-radius:12px;color:#ffffff;white-space:pre-wrap;overflow-wrap:anywhere;background:#e83e78;";
+      messageBox.appendChild(sentLine);
+      messageBox.scrollTop = messageBox.scrollHeight;
       input.value = "";
       sendButton.textContent = "Send";
     } catch (error) {
@@ -783,6 +788,7 @@ window.openChat = async function (otherUid, otherName) {
   activeChatUnsubscribe = onSnapshot(
     messagesQuery,
     snapshot => {
+      if (snapshot.empty) return;
       messageBox.replaceChildren();
 
       const orderedMessages = snapshot.docs.slice().sort((a, b) => {
