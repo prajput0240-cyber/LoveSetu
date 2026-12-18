@@ -700,20 +700,34 @@ window.openChat = async function (otherUid, otherName) {
   await auth.authStateReady();
   const currentUser = auth.currentUser;
   const chatList = document.getElementById("chatList");
+  if (!currentUser || !otherUid) return;
 
-  if (!currentUser) return;
-
-  // Switch to Inbox without triggering loadChats again.
-  document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
-  document.getElementById("inbox")?.classList.add("active");
-  document.querySelectorAll("nav button").forEach(button => button.classList.remove("active"));
-  document.querySelector('nav button[onclick*="inbox"]')?.classList.add("active");
+  // Always build the same chat ID for both participants.
+  const chatId = [currentUser.uid, otherUid].sort().join("_");
+  const chatRef = doc(db, "chats", chatId);
+  const messagesRef = collection(db, "chats", chatId, "messages");
 
   if (activeChatUnsubscribe) {
     activeChatUnsubscribe();
     activeChatUnsubscribe = null;
   }
 
+  try {
+    // Create/update the parent chat before opening the message stream.
+    await setDoc(chatRef, {
+      users: [currentUser.uid, otherUid].sort(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  } catch (error) {
+    chatList.textContent = "Chat setup error: " + error.message;
+    console.error("Chat setup error:", error);
+    return;
+  }
+
+  document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+  document.getElementById("inbox")?.classList.add("active");
+  document.querySelectorAll("nav button").forEach(button => button.classList.remove("active"));
+  document.querySelector('nav button[onclick*="inbox"]')?.classList.add("active");
   chatList.replaceChildren();
 
   const backButton = document.createElement("button");
@@ -723,15 +737,13 @@ window.openChat = async function (otherUid, otherName) {
   const heading = document.createElement("h3");
   heading.textContent = "Chat with " + otherName;
 
-  const messageBox = document.createElement("div");
-  messageBox.style.cssText =
-    "height:300px;overflow-y:auto;padding:10px;background:#e83e78;color:#ffffff;border-radius:12px;margin:10px 0;";
-
-  const chatId = [currentUser.uid, otherUid].sort().join("_");
   const chatPathInfo = document.createElement("p");
   chatPathInfo.textContent = "Chat ID: " + chatId;
   chatPathInfo.style.cssText = "font-size:10px;color:#ffffff;overflow-wrap:anywhere;opacity:.8;";
-  const messagesRef = collection(db, "chats", chatId, "messages");
+
+  const messageBox = document.createElement("div");
+  messageBox.style.cssText = "min-height:120px;height:300px;overflow-y:auto;padding:10px;background:#e83e78;color:#ffffff;border-radius:12px;margin:10px 0;";
+  messageBox.textContent = "Loading messages...";
 
   const form = document.createElement("form");
   const input = document.createElement("input");
@@ -750,6 +762,7 @@ window.openChat = async function (otherUid, otherName) {
     event.stopPropagation();
     const messageText = input.value.trim();
     if (!messageText || sendButton.disabled) return;
+
     sendButton.disabled = true;
     sendButton.textContent = "Sending...";
     try {
@@ -760,11 +773,10 @@ window.openChat = async function (otherUid, otherName) {
         text: messageText,
         createdAt: serverTimestamp()
       });
-      const sentLine = document.createElement("p");
-      sentLine.textContent = "You: " + messageText;
-      sentLine.style.cssText = "padding:10px;margin:6px;border-radius:12px;color:#ffffff;white-space:pre-wrap;overflow-wrap:anywhere;background:#e83e78;";
-      messageBox.appendChild(sentLine);
-      messageBox.scrollTop = messageBox.scrollHeight;
+      await setDoc(chatRef, {
+        users: [currentUser.uid, otherUid].sort(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
       input.value = "";
       sendButton.textContent = "Send";
     } catch (error) {
@@ -778,49 +790,37 @@ window.openChat = async function (otherUid, otherName) {
   form.append(input, sendButton);
   chatList.append(backButton, heading, chatPathInfo, messageBox, form);
 
-  const chatRef = doc(db, "chats", chatId);
-  const existingChat = await getDoc(chatRef);
-  if (!existingChat.exists()) {
-    await setDoc(chatRef, {
-      users: [currentUser.uid, otherUid],
-      updatedAt: serverTimestamp()
-    });
-  }
-  const messagesQuery = messagesRef;
-
   activeChatUnsubscribe = onSnapshot(
-    messagesQuery,
+    messagesRef,
     snapshot => {
-      if (snapshot.empty) return;
       messageBox.replaceChildren();
+      if (snapshot.empty) {
+        messageBox.textContent = "No messages yet. Send a message ❤️";
+        return;
+      }
 
       const orderedMessages = snapshot.docs.slice().sort((a, b) => {
         const aTime = a.data().createdAt?.toMillis?.() || 0;
         const bTime = b.data().createdAt?.toMillis?.() || 0;
         return aTime - bTime;
       });
+
       orderedMessages.forEach(messageDoc => {
         const message = messageDoc.data();
         const line = document.createElement("p");
-
         line.textContent =
           (message.from === currentUser.uid ? "You: " : otherName + ": ") +
-          message.text;
-
-        line.style.cssText =
-          "padding:10px;margin:6px;border-radius:12px;color:#ffffff;white-space:pre-wrap;overflow-wrap:anywhere;background:#e83e78;";
-
+          (message.text || "");
+        line.style.cssText = "padding:10px;margin:6px;border-radius:12px;color:#ffffff;white-space:pre-wrap;overflow-wrap:anywhere;background:#c92765;";
         messageBox.appendChild(line);
       });
-
       messageBox.scrollTop = messageBox.scrollHeight;
     },
     error => {
       messageBox.textContent = "Chat error: " + error.message;
+      console.error("Chat messages listener error:", error);
     }
   );
-
-
 };
 
 window.loadChats();
