@@ -667,17 +667,31 @@ window.loadChats = async function () {
         doc(db, "publicProfiles", otherUid)
       );
 
-      const profile = profileSnap.exists()
+      let profile = profileSnap.exists()
         ? profileSnap.data()
         : {};
 
+      // If the public profile has no photo URL, try the private user profile.
+      if (!profile.photoURL) {
+        const userProfileSnap = await getDoc(doc(db, "users", otherUid));
+        if (userProfileSnap.exists()) {
+          const userProfile = userProfileSnap.data();
+          profile = { ...userProfile, ...profile, photoURL: profile.photoURL || userProfile.photoURL || "" };
+        }
+      }
+
       const card = document.createElement("div");
       card.className = "match";
+      card.style.display = "flex";
+      card.style.alignItems = "center";
+      card.style.gap = "12px";
       const photo = document.createElement("img");
       photo.src = profile.photoURL || "";
       photo.alt = "Profile photo";
-      photo.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:12px;";
-      if (!profile.photoURL) photo.style.display = "none";
+      photo.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:50%;flex-shrink:0;background:#49334f;";
+      if (!profile.photoURL) {
+        photo.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(profile.name || "LoveSetu User") + "&background=ff668b&color=ffffff&size=128";
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "primary";
