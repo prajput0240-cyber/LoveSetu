@@ -543,9 +543,16 @@ const currentUser = auth.currentUser;
   results.textContent = "Searching profiles...";
 
   try {
-    const snapshot = await getDocs(
-      collection(db, "publicProfiles")
-    );
+    const [snapshot, likedSnapshot, passedSnapshot] = await Promise.all([
+      getDocs(collection(db, "publicProfiles")),
+      getDocs(query(collection(db, "likes"), where("from", "==", currentUser.uid))),
+      getDocs(query(collection(db, "passes"), where("from", "==", currentUser.uid)))
+    ]);
+
+    const alreadySeen = new Set([
+      ...likedSnapshot.docs.map(item => item.data().to),
+      ...passedSnapshot.docs.map(item => item.data().to)
+    ]);
 
     const citySearch = document
       .getElementById("city")
@@ -564,6 +571,7 @@ const myPreference = myProfile?.lookingFor || "both";
       const profile = item.data();
 
       if (item.id === currentUser.uid) return false;
+      if (alreadySeen.has(item.id)) return false;
 
 const theirGender = (profile.gender || "").toLowerCase();
 const theirPreference = (profile.lookingFor || "both").toLowerCase();
@@ -628,12 +636,32 @@ const actions = document.createElement("div");
       const likeButton = document.createElement("button");
       likeButton.textContent = "Like ❤️";
       likeButton.className = "primary";
-      likeButton.onclick = () => window.sendLike(item.id, profile.name);
+      likeButton.onclick = async () => {
+        likeButton.disabled = true;
+        likeButton.textContent = "Sending...";
+        await window.sendLike(item.id, profile.name);
+        card.remove();
+      };
       const passButton = document.createElement("button");
       passButton.textContent = "Pass";
       passButton.className = "primary";
       passButton.style.background = "#594b61";
-      passButton.onclick = () => card.remove();
+      passButton.onclick = async () => {
+        passButton.disabled = true;
+        passButton.textContent = "Saving...";
+        try {
+          await setDoc(doc(db, "passes", currentUser.uid + "_" + item.id), {
+            from: currentUser.uid,
+            to: item.id,
+            createdAt: serverTimestamp()
+          });
+          card.remove();
+        } catch (error) {
+          alert("Pass save error: " + error.message);
+          passButton.disabled = false;
+          passButton.textContent = "Pass";
+        }
+      };
       actions.append(likeButton, passButton);
       card.append(photo, name, details, bio, actions);
       results.appendChild(card);
