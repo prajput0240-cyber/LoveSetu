@@ -131,6 +131,25 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;borde
 </div>
 
   <button class="primary" onclick="saveProfile()">Save Profile</button>
+  <div class="match" style="margin-top:22px">
+    <h3>Account Privacy & Controls</h3>
+    <p class="notice">Deactivate your profile to hide it from Explore. You can reactivate it later by signing in and choosing Reactivate.</p>
+    <button class="primary" type="button" style="background:#6b4050" onclick="deactivateLoveSetu()">Deactivate Profile</button>
+    <button class="primary" type="button" style="background:#356b55" onclick="reactivateLoveSetu()">Reactivate Profile</button>
+    <h3 style="margin-top:22px">Request Account Deletion</h3>
+    <p class="notice">Tell us why you want to leave LoveSetu. Your request will be sent to the LoveSetu team for deletion processing. This button does not instantly erase your account.</p>
+    <select id="deleteReason">
+      <option value="">Select a reason (optional)</option>
+      <option>Found someone</option>
+      <option>Not getting suitable matches</option>
+      <option>Privacy or safety concern</option>
+      <option>Too many notifications</option>
+      <option>App is difficult to use</option>
+      <option>Other</option>
+    </select>
+    <textarea id="deleteSuggestion" rows="3" placeholder="Any suggestion to improve LoveSetu? (optional)" style="width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;border-radius:12px;background:#25192e;color:white;font-size:16px"></textarea>
+    <button class="primary" type="button" style="background:#9b354f" onclick="requestLoveSetuDeletion()">Submit Account Deletion Request</button>
+  </div>
   <button class="primary" id="logoutBtn" type="button" style="background:#6b4050;margin-top:18px" onclick="logoutLoveSetu()">Log Out</button>
   <p class="notice">Please use accurate information. LoveSetu is intended for adults aged 18 and above.</p>
  </section>
@@ -231,6 +250,49 @@ photoInput?.addEventListener("change", () => {
   photoPreview.src = URL.createObjectURL(file);
   photoPreview.style.display = "block";
 });
+window.deactivateLoveSetu = async function() {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) { alert("Please login first."); return; }
+  if (!confirm("Deactivate your LoveSetu profile? Other members will no longer see you in Explore. You can reactivate later.")) return;
+  try {
+    await setDoc(doc(db, "users", user.uid), { isActive: false, accountStatus: "deactivated", updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db, "publicProfiles", user.uid), { isActive: false, accountStatus: "deactivated", updatedAt: serverTimestamp() }, { merge: true });
+    alert("Your profile is deactivated and hidden from Explore.");
+  } catch (error) { alert("Could not deactivate profile: " + error.message); }
+};
+
+window.reactivateLoveSetu = async function() {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) { alert("Please login first."); return; }
+  try {
+    await setDoc(doc(db, "users", user.uid), { isActive: true, accountStatus: "active", updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db, "publicProfiles", user.uid), { isActive: true, accountStatus: "active", updatedAt: serverTimestamp() }, { merge: true });
+    alert("Your LoveSetu profile is active again.");
+  } catch (error) { alert("Could not reactivate profile: " + error.message); }
+};
+
+window.requestLoveSetuDeletion = async function() {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) { alert("Please login first."); return; }
+  if (!confirm("Submit a request to permanently delete your LoveSetu account? The team will need to process this request.")) return;
+  const reason = document.getElementById("deleteReason")?.value || "";
+  const suggestion = document.getElementById("deleteSuggestion")?.value.trim() || "";
+  try {
+    await addDoc(collection(db, "accountDeletionRequests"), {
+      uid: user.uid,
+      email: user.email || "",
+      reason: reason,
+      suggestion: suggestion,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    alert("Your deletion request has been submitted. Your account is not deleted yet; the LoveSetu team must process the request.");
+  } catch (error) { alert("Could not submit deletion request: " + error.message); }
+};
+
 window.saveProfile = async function() {
 await auth.authStateReady();
 const user = auth.currentUser || window.loggedInUser;
@@ -626,6 +688,7 @@ const myPreference = myProfile?.lookingFor || "both";
       const profile = item.data();
 
       if (item.id === currentUser.uid) return false;
+      if (profile.isActive === false) return false;
       if (alreadySeen.has(item.id)) return false;
 
 const theirGender = (profile.gender || "").toLowerCase();
