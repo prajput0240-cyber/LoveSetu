@@ -751,6 +751,54 @@ window.openChat = async function (otherUid, otherName) {
   const heading = document.createElement("h3");
   heading.textContent = "Chat with " + otherName;
 
+  const safetyActions = document.createElement("div");
+  safetyActions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;";
+  const blockButton = document.createElement("button");
+  blockButton.type = "button";
+  blockButton.textContent = "🚫 Block User";
+  blockButton.style.cssText = "flex:1;min-width:130px;padding:12px;border:1px solid #ff668b;border-radius:12px;background:#39263f;color:white;";
+  blockButton.onclick = async () => {
+    if (!confirm("Block " + otherName + "? You may not be able to chat with this person.")) return;
+    blockButton.disabled = true;
+    try {
+      await setDoc(doc(db, "blocks", currentUser.uid + "_" + otherUid), {
+        blockerId: currentUser.uid,
+        blockedId: otherUid,
+        createdAt: serverTimestamp()
+      });
+      alert(otherName + " has been blocked.");
+      window.loadChats();
+    } catch (error) {
+      alert("Block failed: " + error.message);
+      blockButton.disabled = false;
+    }
+  };
+
+  const reportButton = document.createElement("button");
+  reportButton.type = "button";
+  reportButton.textContent = "⚑ Report User";
+  reportButton.style.cssText = "flex:1;min-width:130px;padding:12px;border:1px solid #ff668b;border-radius:12px;background:#39263f;color:white;";
+  reportButton.onclick = async () => {
+    const reason = prompt("Why are you reporting " + otherName + "?");
+    if (!reason || !reason.trim()) return;
+    reportButton.disabled = true;
+    try {
+      await addDoc(collection(db, "reports"), {
+        reporterId: currentUser.uid,
+        reportedUserId: otherUid,
+        reason: reason.trim(),
+        createdAt: serverTimestamp(),
+        status: "new"
+      });
+      alert("Report submitted. Thank you for helping keep LoveSetu safe.");
+    } catch (error) {
+      alert("Report failed: " + error.message);
+    } finally {
+      reportButton.disabled = false;
+    }
+  };
+  safetyActions.append(blockButton, reportButton);
+
   const chatPathInfo = document.createElement("p");
   chatPathInfo.textContent = "Chat ID: " + chatId;
   chatPathInfo.style.cssText = "font-size:10px;color:#ffffff;overflow-wrap:anywhere;opacity:.8;";
@@ -802,7 +850,7 @@ window.openChat = async function (otherUid, otherName) {
   });
 
   form.append(input, sendButton);
-  chatList.append(backButton, heading, chatPathInfo, messageBox, form);
+  chatList.append(backButton, heading, safetyActions, chatPathInfo, messageBox, form);
 
   activeChatUnsubscribe = onSnapshot(
     messagesRef,
