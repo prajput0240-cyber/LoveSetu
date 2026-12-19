@@ -30,7 +30,8 @@ exports.previewAccountDeletion = onCall(async (request) => {
       blocksFrom,
       blocksTo,
       reportsFrom,
-      reportsTo
+      reportsTo,
+      dailyLikeUsage
     ] = await Promise.all([
       db.collection("users").doc(uid).get(),
       db.collection("publicProfiles").doc(uid).get(),
@@ -43,7 +44,8 @@ exports.previewAccountDeletion = onCall(async (request) => {
       db.collection("blocks").where("blockerId", "==", uid).get(),
       db.collection("blocks").where("blockedId", "==", uid).get(),
       db.collection("reports").where("reporterId", "==", uid).get(),
-      db.collection("reports").where("reportedUserId", "==", uid).get()
+      db.collection("reports").where("reportedUserId", "==", uid).get(),
+      db.collection("dailyLikeUsage").where("uid", "==", uid).get()
     ]);
 
     return {
@@ -62,7 +64,8 @@ exports.previewAccountDeletion = onCall(async (request) => {
         blocksCreated: blocksFrom.size,
         blocksReceived: blocksTo.size,
         reportsSubmitted: reportsFrom.size,
-        reportsAboutUser: reportsTo.size
+        reportsAboutUser: reportsTo.size,
+        dailyLikeUsageRecords: dailyLikeUsage.size
       },
       note: "This is a preview only. No account or data has been deleted."
     };
