@@ -721,28 +721,12 @@ const actions = document.createElement("div");
       passButton.textContent = "Pass 🔒";
       passButton.disabled = true;
       passButton.title = "Premium feature – ₹299/month";
-      passButton.onclick = () => show('subscription', document.querySelector('nav button[onclick*="subscription"]'));
       passButton.className = "primary";
       passButton.style.background = "#594b61";
-      /* Pass is Premium-only; Free users can still send up to 5 Likes daily. */
-      /* Original pass-saving handler intentionally disabled for Free accounts. */
-      const premiumPassHandlerDisabled = true;
-      if (premiumPassHandlerDisabled) {
-        passButton.disabled = true;
-        passButton.textContent = "Saving...";
-        try {
-          await setDoc(doc(db, "passes", currentUser.uid + "_" + item.id), {
-            from: currentUser.uid,
-            to: item.id,
-            createdAt: serverTimestamp()
-          });
-          card.remove();
-        } catch (error) {
-          alert("Pass save error: " + error.message);
-          passButton.disabled = false;
-          passButton.textContent = "Pass";
-        }
-      }
+      passButton.textContent = "Pass 🔒";
+      passButton.title = "Premium feature – ₹299/month";
+      passButton.onclick = () => show('subscription', document.querySelector('nav button[onclick*="subscription"]'));
+      /* Free users cannot save Pass actions; Premium access will be enabled only after verified payment. */
       actions.append(likeButton, passButton);
       card.append(photo, name, details, bio, actions);
       results.appendChild(card);
