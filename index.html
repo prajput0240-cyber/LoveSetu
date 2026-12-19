@@ -166,7 +166,8 @@ query,
 where,
 collection,
   setDoc,
-  serverTimestamp
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -331,47 +332,91 @@ window.sendLike = async function(targetUid, targetName) {
 
   if (!currentUser) {
     alert("Please login first");
-    return;
+    return false;
   }
 
   if (currentUser.uid === targetUid) {
     alert("You cannot like your own profile");
-    return;
+    return false;
   }
-let likeStep = "saving like";
+
   try {
-    await setDoc(
-      doc(db, "likes", currentUser.uid + "_" + targetUid),
-      {
+    // Free users can send at most 5 likes per India calendar day.
+    // Subscription status will be connected to this check when payments are added.
+    const indiaDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+
+    const usageRef = doc(db, "dailyLikeUsage", currentUser.uid + "_" + indiaDate);
+    const likeRef = doc(db, "likes", currentUser.uid + "_" + targetUid);
+
+    const result = await runTransaction(db, async (transaction) => {
+      const [usageSnap, existingLikeSnap] = await Promise.all([
+        transaction.get(usageRef),
+        transaction.get(likeRef)
+      ]);
+
+      if (existingLikeSnap.exists()) {
+        return { alreadyLiked: true, count: usageSnap.exists() ? (usageSnap.data().count || 0) : 0 };
+      }
+
+      const used = usageSnap.exists() ? (usageSnap.data().count || 0) : 0;
+      if (used >= 5) {
+        return { limitReached: true, count: used };
+      }
+
+      transaction.set(usageRef, {
+        uid: currentUser.uid,
+        date: indiaDate,
+        count: used + 1,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      transaction.set(likeRef, {
         from: currentUser.uid,
         to: targetUid,
         targetName: targetName,
         createdAt: serverTimestamp()
-      }
-    );
-    likeStep = "checking reverse like";
-const reverseLike = await getDoc(
-  doc(db, "likes", targetUid + "_" + currentUser.uid)
-);
+      });
 
-if (reverseLike.exists()) {
-  const matchId = [currentUser.uid, targetUid].sort().join("_");
-
-  const matchRef = doc(db, "matches", matchId);
-  const existingMatch = await getDoc(matchRef);
-  if (!existingMatch.exists()) {
-    await setDoc(matchRef, {
-      users: [currentUser.uid, targetUid],
-      createdAt: serverTimestamp(),
-      status: "matched"
+      return { count: used + 1 };
     });
-  }
 
-  alert("It's a Match! ❤️");
-  return;
-}
-    alert("Like sent successfully ❤️");
+    if (result.limitReached) {
+      alert("Your 5 free Likes for today are over. Subscribe to LoveSetu Premium for unlimited Likes ❤️");
+      return false;
+    }
 
+    if (result.alreadyLiked) {
+      alert("You have already liked this profile.");
+      return false;
+    }
+
+    const reverseLike = await getDoc(
+      doc(db, "likes", targetUid + "_" + currentUser.uid)
+    );
+
+    if (reverseLike.exists()) {
+      const matchId = [currentUser.uid, targetUid].sort().join("_");
+      const matchRef = doc(db, "matches", matchId);
+      const existingMatch = await getDoc(matchRef);
+
+      if (!existingMatch.exists()) {
+        await setDoc(matchRef, {
+          users: [currentUser.uid, targetUid],
+          createdAt: serverTimestamp(),
+          status: "matched"
+        });
+      }
+
+      alert("It's a Match! ❤️");
+      return true;
+    }
+
+    alert("Like sent successfully ❤️ (" + result.count + "/5 today)");
     return true;
   } catch (error) {
     alert("Like Error: " + error.message);
