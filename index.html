@@ -117,6 +117,7 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;borde
 </div>
 
   <button class="primary" onclick="saveProfile()">Save Profile</button>
+  <button class="primary" id="logoutBtn" type="button" style="background:#6b4050;margin-top:18px" onclick="logoutLoveSetu()">Log Out</button>
   <p class="notice">Please use accurate information. LoveSetu is intended for adults aged 18 and above.</p>
  </section>
 </main>
@@ -194,6 +195,16 @@ document.getElementById("googleLoginBtn")?.addEventListener("click", async () =>
   try { await signInWithPopup(auth, provider); }
   catch (error) { alert("Login error: " + error.message); }
 });
+
+window.logoutLoveSetu = async function() {
+  const confirmed = confirm("Are you sure you want to log out of LoveSetu?");
+  if (!confirmed) return;
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("Logout error: " + error.message);
+  }
+};
 const photoInput = document.getElementById("profilePhoto");
 const photoPreview = document.getElementById("profilePhotoPreview");
 photoInput?.addEventListener("change", () => {
@@ -270,10 +281,15 @@ onAuthStateChanged(auth, async (user) => {
 
   if (!user) {
     if (loginBtn) loginBtn.style.display = "block";
+    document.querySelector("main").style.display = "none";
+    document.querySelector("nav").style.display = "none";
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     return;
   }
 
   if (loginBtn) loginBtn.style.display = "none";
+  document.querySelector("main").style.display = "block";
+  document.querySelector("nav").style.display = "flex";
 
   try {
     const profileRef = doc(db, "users", user.uid);
