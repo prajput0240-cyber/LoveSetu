@@ -36,8 +36,8 @@ p{text-align:center;color:#d5c9d8}
 <div id="phoneBox" style="display:none">
 <h2>Mobile OTP</h2>
 <input id="phone" type="tel" value="+91" maxlength="13" inputmode="tel" autocomplete="tel" oninput="this.value = '+91' + this.value.slice(3).replace(/\D/g, '').slice(0,10)">
-<div id="recaptcha-container"></div>
-<button onclick="sendOTP()">Send OTP</button>
+
+<button id="sendOTPButton" onclick="sendOTP()">Send OTP</button>
 <input id="otp" placeholder="Enter OTP">
 <button onclick="verifyOTP()">Verify OTP</button>
 </div>
@@ -129,7 +129,7 @@ if (!/^\+91[0-9]{10}$/.test(phoneNumber)) {
   return;
 }
 if(!verifier){
-verifier=new RecaptchaVerifier(auth,"recaptcha-container",{});
+verifier=new RecaptchaVerifier(auth,"sendOTPButton",{size:"invisible"});
 }
 confirmationResult=await signInWithPhoneNumber(
 auth,
