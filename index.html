@@ -86,7 +86,7 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;borde
     <p>Your conversations will appear here.</p>
   </div>
 </section>
- <section id="subscription" class="panel">
+ <section id="subscription" class="panel" style="display:none">
   <h1>LoveSetu Premium 👑</h1>
   <p class="sub">Unlock all LoveSetu features and connect without limits.</p>
   <div class="match">
@@ -141,16 +141,11 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #634b68;borde
  <button onclick="show('explore',this)"><b>⌕</b>Explore</button>
  <button onclick="show('matches',this)"><b>♥</b>Matches</button>
 <button onclick="show('inbox',this)"><b>💬</b>Inbox 🔒</button>
- <button onclick="show('subscription',this)"><b>👑</b>Premium</button>
+
  <button onclick="show('profile',this)"><b>☺</b>Profile</button>
 </nav>
 <script>
 function show(id,btn){
- if(['likes','matches','inbox'].includes(id) && !window.isPremium){
-   alert('This feature is available with LoveSetu Premium (₹299/month).');
-   id='subscription';
-   btn=document.querySelector('nav button[onclick*="subscription"]');
- }
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
  document.getElementById(id)?.classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
@@ -386,10 +381,6 @@ window.sendLike = async function(targetUid, targetName) {
       }
 
       const used = usageSnap.exists() ? (usageSnap.data().count || 0) : 0;
-      if (used >= 5) {
-        return { limitReached: true, count: used };
-      }
-
       transaction.set(usageRef, {
         uid: currentUser.uid,
         date: indiaDate,
@@ -406,11 +397,6 @@ window.sendLike = async function(targetUid, targetName) {
 
       return { count: used + 1 };
     });
-
-    if (result.limitReached) {
-      alert("Your 5 free Likes for today are over. Subscribe to LoveSetu Premium for unlimited Likes ❤️");
-      return false;
-    }
 
     if (result.alreadyLiked) {
       alert("You have already liked this profile.");
@@ -438,7 +424,7 @@ window.sendLike = async function(targetUid, targetName) {
       return true;
     }
 
-    alert("Like sent successfully ❤️ (" + result.count + "/5 today)");
+    alert("Like sent successfully ❤️");
     return true;
   } catch (error) {
     alert("Like Error: " + error.message);
@@ -447,7 +433,6 @@ window.sendLike = async function(targetUid, targetName) {
 };
 
 window.loadLikes = async function() {
-  if (!window.isPremium) { show('subscription', document.querySelector('nav button[onclick*="subscription"]')); return; }
   await auth.authStateReady();
   const currentUser = auth.currentUser;
   const likesList = document.getElementById("likesList");
@@ -534,7 +519,6 @@ card.appendChild(name);
 };
 
 window.loadMatches = async function() {
-  if (!window.isPremium) { show('subscription', document.querySelector('nav button[onclick*="subscription"]')); return; }
   await auth.authStateReady();
   const currentUser = auth.currentUser;
   const matchesList = document.getElementById("matchesList");
@@ -718,15 +702,25 @@ const actions = document.createElement("div");
         }
       };
       const passButton = document.createElement("button");
-      passButton.textContent = "Pass 🔒";
-      passButton.disabled = true;
-      passButton.title = "Premium feature – ₹299/month";
+      passButton.textContent = "Pass";
       passButton.className = "primary";
       passButton.style.background = "#594b61";
-      passButton.textContent = "Pass 🔒";
-      passButton.title = "Premium feature – ₹299/month";
-      passButton.onclick = () => show('subscription', document.querySelector('nav button[onclick*="subscription"]'));
-      /* Free users cannot save Pass actions; Premium access will be enabled only after verified payment. */
+      passButton.onclick = async () => {
+        passButton.disabled = true;
+        passButton.textContent = "Saving...";
+        try {
+          await setDoc(doc(db, "passes", currentUser.uid + "_" + item.id), {
+            from: currentUser.uid,
+            to: item.id,
+            createdAt: serverTimestamp()
+          });
+          card.remove();
+        } catch (error) {
+          alert("Pass failed: " + error.message);
+          passButton.disabled = false;
+          passButton.textContent = "Pass";
+        }
+      };
       actions.append(likeButton, passButton);
       card.append(photo, name, details, bio, actions);
       results.appendChild(card);
@@ -740,7 +734,6 @@ const actions = document.createElement("div");
 let activeChatUnsubscribe = null;
 
 window.loadChats = async function () {
-  if (!window.isPremium) { return; }
   await auth.authStateReady();
   const currentUser = auth.currentUser;
   const chatList = document.getElementById("chatList");
@@ -821,7 +814,6 @@ window.loadChats = async function () {
 };
 
 window.openChat = async function (otherUid, otherName) {
-  if (!window.isPremium) { show('subscription', document.querySelector('nav button[onclick*="subscription"]')); return; }
   await auth.authStateReady();
   const currentUser = auth.currentUser;
   const chatList = document.getElementById("chatList");
