@@ -372,8 +372,10 @@ if (reverseLike.exists()) {
 }
     alert("Like sent successfully ❤️");
 
+    return true;
   } catch (error) {
     alert("Like Error: " + error.message);
+    return false;
   }
 };
 
@@ -639,8 +641,12 @@ const actions = document.createElement("div");
       likeButton.onclick = async () => {
         likeButton.disabled = true;
         likeButton.textContent = "Sending...";
-        await window.sendLike(item.id, profile.name);
-        card.remove();
+        const saved = await window.sendLike(item.id, profile.name);
+        if (saved) card.remove();
+        else {
+          likeButton.disabled = false;
+          likeButton.textContent = "Like ❤️";
+        }
       };
       const passButton = document.createElement("button");
       passButton.textContent = "Pass";
