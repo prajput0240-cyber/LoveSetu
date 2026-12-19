@@ -35,7 +35,7 @@ p{text-align:center;color:#d5c9d8}
 
 <div id="phoneBox" style="display:none">
 <h2>Mobile OTP</h2>
-<input id="phone" type="tel" value="+91" maxlength="13" inputmode="tel" autocomplete="tel" oninput="this.value = '+91' + this.value.slice(3).replace(/\\D/g, '').slice(0,10)">
+<input id="phone" type="tel" value="+91" maxlength="13" inputmode="tel" autocomplete="tel" oninput="this.value = '+91' + this.value.slice(3).replace(/\D/g, '').slice(0,10)">
 <div id="recaptcha-container"></div>
 <button onclick="sendOTP()">Send OTP</button>
 <input id="otp" placeholder="Enter OTP">
@@ -124,7 +124,7 @@ location.href="index.html";
 window.sendOTP=async()=>{
 try{
 const phoneNumber = document.getElementById("phone").value.trim();
-if (!/^\\+91[0-9]{10}$/.test(phoneNumber)) {
+if (!/^\+91[0-9]{10}$/.test(phoneNumber)) {
   status("Please enter a valid 10-digit Indian mobile number after +91.");
   return;
 }
